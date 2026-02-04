@@ -113,6 +113,19 @@ import pandas as pd
 current_threshold=1#0.01#0.000150#1.0e-6
 max_voltage=1500
 plt_flag=1
+# UI theme colors
+UI_THEME = {
+	"bg": "#0f172a",
+	"panel": "#1f2937",
+	"card": "#f8fafc",
+	"accent": "#2563eb",
+	"accent_alt": "#7c3aed",
+	"text": "#0f172a",
+	"text_light": "#f8fafc",
+	"muted": "#94a3b8",
+	"input_bg": "#e2e8f0",
+	"hover": "#c7d2fe",
+}
 #def set_threshold():
 xp=[]
 yp=[]
@@ -544,19 +557,19 @@ def focus_next_widget(event):
     return 'break'
        
 def on_enter(event):
-    event.widget.config(bg='plum')
+    event.widget.config(bg=UI_THEME["hover"])
 
 def on_leave(event):
-    event.widget.config(bg='white')
+    event.widget.config(bg=UI_THEME["input_bg"])
 
 def on_entry_click(event):
     #module_name.set('')
-    event.widget.config(bg='plum')	
+    event.widget.config(bg=UI_THEME["hover"])
     if screen.get() == "e.g:: Kickoff Module":
         screen.delete(0, Tk.END)
 
 def on_focus_out(event):
-    event.widget.config(bg='white')
+    event.widget.config(bg=UI_THEME["input_bg"])
     if not screen.get() or module_name.get()=='':
         screen.insert(0, "e.g:: Kickoff Module")
         module_name.set(screen.get())
@@ -1615,7 +1628,7 @@ figure=None
 
 window.state('normal')
 window.title('NISER CMS GROUP')
-window.configure(bg="red")
+window.configure(bg=UI_THEME["bg"])
 bold_font = Font(family="arial", weight="bold",size=10)
 bold_font2 = Font(family="arial", weight="bold",size=14)
 
@@ -1628,7 +1641,7 @@ scrollbarx.pack(side=Tk.BOTTOM, fill=Tk.X)
 
 
 
-canvas = Tk.Canvas(window,xscrollcommand=scrollbarx.set, yscrollcommand=scrollbar.set,width=width, height=height)
+canvas = Tk.Canvas(window,xscrollcommand=scrollbarx.set, yscrollcommand=scrollbar.set,width=width, height=height, bg=UI_THEME["bg"], highlightthickness=0)
 canvas.pack(side=Tk.LEFT, fill=Tk.BOTH, expand=True)
 scrollbarx.config(command=canvas.xview)
 scrollbar.config(command=canvas.yview)
@@ -1636,16 +1649,22 @@ scrollbar.config(command=canvas.yview)
 
 
 
-master_frame = Tk.Frame(canvas,width=width,height=height)
+master_frame = Tk.Frame(canvas,width=width,height=height, bg=UI_THEME["bg"])
 canvas.create_window((0, 0), window=master_frame, anchor="nw")
 
 
 
 Style=ttk.Style()
-Style.configure('TNotebook.Tab',padding=(20,8),font=('Helvetica',12,'bold'))
+Style.theme_use('clam')
+Style.configure('TNotebook', background=UI_THEME["bg"], borderwidth=0)
+Style.configure('TNotebook.Tab', padding=(20,8), font=('Helvetica',12,'bold'),
+	background=UI_THEME["panel"], foreground=UI_THEME["text_light"])
+Style.map('TNotebook.Tab',
+	background=[('selected', UI_THEME["accent"])],
+	foreground=[('selected', UI_THEME["text_light"])])
 tab_control = ttk.Notebook(master_frame)
-tab1 = Tk.Frame(tab_control,width=width)
-tab2 = Tk.Frame(tab_control,width=width)
+tab1 = Tk.Frame(tab_control,width=width, bg=UI_THEME["bg"])
+tab2 = Tk.Frame(tab_control,width=width, bg=UI_THEME["bg"])
 tab_control.add(tab1, text='HV/IV TEST')
 
 
@@ -1655,125 +1674,128 @@ tab_control.pack(fill=Tk.BOTH, expand=True)
 
 button_frame_width=width*0.2
 button_frame_height=height
-button_frame = Tk.Frame(tab1,bg='darkslategray', width=button_frame_width, height=button_frame_height)
+button_frame = Tk.Frame(tab1,bg=UI_THEME["panel"], width=button_frame_width, height=button_frame_height)
 button_frame.pack(side=Tk.LEFT, fill=Tk.Y)
 button_frame.grid_propagate(False)
 
-label1=Label(button_frame,width=int(button_frame_width),text='Keithley 2470 HV Controller',fg='darkblue',bg='linen',relief='solid',font=("arial",12,"bold")) 
+label1=Label(button_frame,width=int(button_frame_width),text='Keithley 2470 HV Controller',fg=UI_THEME["text"],bg=UI_THEME["card"],relief='solid',font=("arial",12,"bold")) 
 
 label1.grid(row=0, column=0, sticky="new",padx=0,pady=0)
 
-label8=Label(button_frame,bg='white',width=int(button_frame_width),text='SEARCH OR SET SOURCE ADDRESS',relief='solid',font=("arial",11,"bold")) 
+label8=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SEARCH OR SET SOURCE ADDRESS',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label8.grid(row=1, column=0, sticky="ew",padx=0,pady=0)
-ps_address_screen=Entry(button_frame,textvar=p_address,font='lucida 15')
+ps_address_screen=Entry(button_frame,textvar=p_address,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 ps_address_screen.grid(row=2, column=0, sticky="n",padx=5,pady=0)
 ps_address_screen.bind("<FocusIn>", on_enter)
 ps_address_screen.bind("<FocusOut>", on_leave)
 
 
-ps_find=Button(button_frame,text='SEARCH OR SET',bg='tomato',fg='white',relief=GROOVE,font=("arial",13,"bold"),command=search_or_set)
+ps_find=Button(button_frame,text='SEARCH OR SET',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",13,"bold"),command=search_or_set)
 ps_find.grid(row=3, column=0, sticky="ew",padx=5,pady=0)
 
 
 
-label2=Label(button_frame,bg='white',width=int(button_frame_width),text='GIVE THE SENSOR/MODULE NAME',relief='solid',font=("arial",11,"bold")) 
+label2=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='GIVE THE SENSOR/MODULE NAME',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label2.grid(row=4, column=0, sticky="new",padx=0,pady=0)
-screen=Entry(button_frame,textvar=module_name,font='lucida 15')
+screen=Entry(button_frame,textvar=module_name,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 screen.grid(row=5, column=0, sticky="n",padx=5,pady=0)
 screen.bind("<FocusIn>", on_entry_click)
 screen.bind("<FocusOut>", on_focus_out)
 
 
 
-label9=Label(button_frame,bg='white',width=int(button_frame_width),text='TEST TYPE HV/IV',relief='solid',font=("arial",11,"bold")) 
+label9=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='TEST TYPE HV/IV',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label9.grid(row=6, column=0, sticky="new",padx=0,pady=0)
 
 
-radio_button1 = Radiobutton(button_frame, text='HV TEST', variable=user_answer, value='HV',command=HVTEST)
+radio_button1 = Radiobutton(button_frame, text='HV TEST', variable=user_answer, value='HV',command=HVTEST,
+	bg=UI_THEME["panel"], fg=UI_THEME["text_light"], selectcolor=UI_THEME["card"], activebackground=UI_THEME["panel"])
 radio_button1.grid(row=7, column=0, sticky="new",padx=5,pady=0)
 
 radio_button1.bind("<Return>", radioselect1)
 radio_button1.deselect()
 
-radio_button2 = Radiobutton(button_frame, text='IV TEST', variable=user_answer, value='IV',command=IVTEST)
+radio_button2 = Radiobutton(button_frame, text='IV TEST', variable=user_answer, value='IV',command=IVTEST,
+	bg=UI_THEME["panel"], fg=UI_THEME["text_light"], selectcolor=UI_THEME["card"], activebackground=UI_THEME["panel"])
 radio_button2.grid(row=8, column=0, sticky="new",padx=5,pady=0)
 radio_button2.bind("<Return>",radioselect2 )
 radio_button2.deselect()
 
 
-label4=Label(button_frame,bg='white',width=int(button_frame_width),text='SET START VOLTAGE IN VOLT',relief='solid',font=("arial",11,"bold")) 
+label4=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET START VOLTAGE IN VOLT',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label4.grid(row=9, column=0, sticky="new",padx=0,pady=0)
-start_vol_screen=Entry(button_frame,textvar=start_voltage,font='lucida 15')
+start_vol_screen=Entry(button_frame,textvar=start_voltage,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 start_vol_screen.grid(row=10, column=0, sticky="n",padx=0,pady=0)
 start_vol_screen.bind("<FocusIn>", on_enter)
 start_vol_screen.bind("<FocusOut>", on_leave)
 
 
 
-label5=Label(button_frame,bg='white',width=int(button_frame_width),text='SET END VOLTAGE IN VOLT',relief='solid',font=("arial",11,"bold")) 
+label5=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET END VOLTAGE IN VOLT',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label5.grid(row=11, column=0, sticky="new",padx=0,pady=0)
-end_vol_screen=Entry(button_frame,textvar=end_voltage,font='lucida 15')
+end_vol_screen=Entry(button_frame,textvar=end_voltage,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 end_vol_screen.grid(row=12, column=0, sticky="n",padx=5,pady=0)
 end_vol_screen.bind("<FocusIn>", on_enter)
 end_vol_screen.bind("<FocusOut>", on_leave)
 
-label8=Label(button_frame,bg='white',width=int(button_frame_width),text='TEMPERATURE AND HUMIDITY',relief='solid',font=("arial",11,"bold")) 
+label8=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='TEMPERATURE AND HUMIDITY',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label8.grid(row=13, column=0, sticky="n",padx=0,pady=0)
 
-check_button = Checkbutton(button_frame, text="STORE TEMP & HUMID DATA", variable=var, command=lambda: check_button_clicked(var))
+check_button = Checkbutton(button_frame, text="STORE TEMP & HUMID DATA", variable=var, command=lambda: check_button_clicked(var),
+	bg=UI_THEME["panel"], fg=UI_THEME["text_light"], selectcolor=UI_THEME["card"], activebackground=UI_THEME["panel"])
 check_button.grid(row=14, column=0, sticky="n",padx=0,pady=0)
 
-buttondata=Button(button_frame,text='RUN',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=start_process)
+buttondata=Button(button_frame,text='RUN',bg=UI_THEME["accent_alt"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=start_process)
 buttondata.grid(row=15, column=0, sticky="ew",padx=0,pady=10)
 buttondata.bind("<Return>",start_process)
 
 
-label3=Label(button_frame,bg='white',width=int(button_frame_width),text='SET CURRENT THRESHOLD IN μA',relief='solid',font=("Tahoma",11,"bold"))
+label3=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET CURRENT THRESHOLD IN μA',relief='solid',font=("Tahoma",11,"bold"),fg=UI_THEME["text"])
 label3.grid(row=16, column=0, sticky="new",padx=0,pady=0)
-threshold_screen=Entry(button_frame,textvar=current_th,font='lucida 15')
+threshold_screen=Entry(button_frame,textvar=current_th,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 threshold_screen.bind("<FocusIn>", on_enter)
 threshold_screen.bind("<FocusOut>", on_leave)
 
 threshold_screen.grid(row=17, column=0, sticky="n",padx=0,pady=0)
 
-label6=Label(button_frame,bg='white',width=int(button_frame_width),text='SET RAMP-UP STEP IN VOLT',relief='solid',font=("arial",11,"bold")) 
+label6=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET RAMP-UP STEP IN VOLT',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label6.grid(row=18, column=0, sticky="new",padx=0,pady=0)
-step_vol_screen=Entry(button_frame,textvar=step_voltage,font='lucida 15')
+step_vol_screen=Entry(button_frame,textvar=step_voltage,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 step_vol_screen.grid(row=19, column=0, sticky="n",padx=0,pady=0)
 step_vol_screen.bind("<FocusIn>", on_enter)
 step_vol_screen.bind("<FocusOut>", on_leave)
 
 
-label6=Label(button_frame,bg='white',width=int(button_frame_width),text='SET RAMP-DOWN STEP IN VOLT',relief='solid',font=("arial",11,"bold")) 
+label6=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET RAMP-DOWN STEP IN VOLT',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label6.grid(row=20, column=0, sticky="new",padx=0,pady=0)
-step_vol_screen=Entry(button_frame,textvar=down_step_voltage,font='lucida 15')
+step_vol_screen=Entry(button_frame,textvar=down_step_voltage,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 step_vol_screen.grid(row=21, column=0, sticky="n",padx=0,pady=0)
 step_vol_screen.bind("<FocusIn>", on_enter)
 step_vol_screen.bind("<FocusOut>", on_leave)
 
 
-label7=Label(button_frame,bg='white',width=int(button_frame_width),text='SET DELAY TIME IN SECONDS',relief='solid',font=("arial",11,"bold")) 
+label7=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET DELAY TIME IN SECONDS',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"]) 
 label7.grid(row=22, column=0, sticky="new",padx=0,pady=0)
-delay_t=Entry(button_frame,textvar=delay_time,font='lucida 15')
+delay_t=Entry(button_frame,textvar=delay_time,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 delay_t.grid(row=23, column=0, sticky="n",padx=0,pady=0)
 delay_t.bind("<FocusIn>", on_enter)
 delay_t.bind("<FocusOut>", on_leave)
 
-labelS6=Label(button_frame,bg='white',width=int(button_frame_width),text='SET SINGLE VOLTAGE',relief='solid',font=("arial",11,"bold"))
+labelS6=Label(button_frame,bg=UI_THEME["card"],width=int(button_frame_width),text='SET SINGLE VOLTAGE',relief='solid',font=("arial",11,"bold"),fg=UI_THEME["text"])
 labelS6.grid(row=24, column=0, sticky="new",padx=0,pady=0)
-step_vol_screen=Entry(button_frame,textvar=single_voltage,font='lucida 15')
+step_vol_screen=Entry(button_frame,textvar=single_voltage,font='lucida 15',bg=UI_THEME["input_bg"],fg=UI_THEME["text"])
 step_vol_screen.grid(row=25, column=0, sticky="n",padx=0,pady=0)
 step_vol_screen.bind("<FocusIn>", on_enter)
 step_vol_screen.bind("<FocusOut>", on_leave)
 
-buttonS=Button(button_frame,text='SET VOLTAGE',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=set_single_voltage)
+buttonS=Button(button_frame,text='SET VOLTAGE',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=set_single_voltage)
 buttonS.grid(row=26, column=0, sticky="ew",padx=0,pady=0)
 buttonS.bind("<Return>",set_single_voltage)
 
-buttonS=Button(button_frame,text='RAMP DOWN',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=ramp_down_single_voltage)
+buttonS=Button(button_frame,text='RAMP DOWN',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=ramp_down_single_voltage)
 buttonS.grid(row=27, column=0, sticky="ew",padx=0,pady=0)
 buttonS.bind("<Return>",ramp_down_single_voltage)
-buttonExit=Button(button_frame,text='EXIT',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=exits)
+buttonExit=Button(button_frame,text='EXIT',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=exits)
 buttonExit.grid(row=28, column=0, sticky="ew",padx=0,pady=0)
 buttonExit.bind("<Return>",exits)
 
@@ -1801,30 +1823,30 @@ button_frame.grid_rowconfigure(20, weight=1)
 button_frame.grid_columnconfigure(0, weight=1)
 button_frame.grid_columnconfigure(1, weight=1)
  
-Monitor_frame = Tk.Frame(tab1, width=button_frame_width, height=button_frame_height)
+Monitor_frame = Tk.Frame(tab1, width=button_frame_width, height=button_frame_height, bg=UI_THEME["bg"])
 Monitor_frame.pack(side=Tk.TOP,anchor="nw")
 
 font = ("Noto Sans", 20,'bold')
-labels1 = Label(Monitor_frame,height=3 ,text=p_reading.get(),relief='solid',bg='white',fg='red', font=font)
+labels1 = Label(Monitor_frame,height=3 ,text=p_reading.get(),relief='solid',bg=UI_THEME["card"],fg=UI_THEME["accent_alt"], font=font)
 labels1.grid(row=0, column=0, sticky="new",padx=0,pady=0)
 
 image_label2 = ttk.Label(Monitor_frame, image=photo1)
 image_label2.grid(row=0, column=1, sticky="n",padx=0,pady=0)
 
 
-pause=Button(Monitor_frame,text='PAUSE',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=pause_plots)
+pause=Button(Monitor_frame,text='PAUSE',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=pause_plots)
 pause.grid(row=0, column=2, sticky="n",padx=0,pady=0)
 pause.bind("<Return>",pause_plots)
 
-stop=Button(Monitor_frame,text='STOP',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=stop_run)
+stop=Button(Monitor_frame,text='STOP',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=stop_run)
 stop.grid(row=0, column=3, sticky="n",padx=0,pady=0)
 stop.bind("<Return>",stop_run)
 
-simu=Button(Monitor_frame,text='EXAMPLE',bg='tomato',fg='white',relief=GROOVE,font=("arial",11,"bold"),command=simulation_run)
+simu=Button(Monitor_frame,text='EXAMPLE',bg=UI_THEME["accent"],fg=UI_THEME["text_light"],relief=GROOVE,font=("arial",11,"bold"),command=simulation_run)
 simu.grid(row=0, column=4, sticky="n",padx=0,pady=0)
 simu.bind("<Return>",simulation_run)
 
-name = Label(Monitor_frame,text='Designed By: Dr. Tanay Dey\nContacts::tanay.phys@gmail.com',bg='white',fg='red',font=("arial",11,"bold"))
+name = Label(Monitor_frame,text='Designed By: Dr. Tanay Dey\nContacts::tanay.phys@gmail.com',bg=UI_THEME["card"],fg=UI_THEME["accent_alt"],font=("arial",11,"bold"))
 name.grid(row=0, column=5, sticky="n",padx=20,pady=0)
 
 
@@ -1836,7 +1858,7 @@ Monitor_frame.grid_columnconfigure(2, weight=1)
 Monitor_frame.grid_columnconfigure(3, weight=1)
 Monitor_frame.grid_columnconfigure(4, weight=1)
 
-canvas_frame = Tk.Frame(tab1, width=button_frame_width, height=button_frame_height)
+canvas_frame = Tk.Frame(tab1, width=button_frame_width, height=button_frame_height, bg=UI_THEME["bg"])
 canvas_frame.pack(anchor="center",expand=True)
 
 if getattr(sys, 'frozen', False):
@@ -1876,4 +1898,3 @@ master_frame.bind("<Configure>", on_configure)
 canvas.bind("<MouseWheel>", on_mousewheel)
 
 window.mainloop()
-
